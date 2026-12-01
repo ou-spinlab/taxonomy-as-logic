@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taxonomy as Logic: Ontology-Guided Recognition</title>
+<meta name="description" content="Does knowledge written as logic still help a strong, frozen vision-language encoder? A taxonomy LTN on the Perception Encoder, with a live bird demo.">
+<meta property="og:title" content="Taxonomy as Logic: Ontology-Guided Recognition">
+<meta property="og:description" content="Frozen Perception Encoder + Logic Tensor Networks: a taxonomy that helps on new photos, honest negative results, and a live bird demo.">
+<meta property="og:image" content="static/teaser.jpg">
+<link rel="icon" href="static/spin_logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}]})"></script>
+<style>
+:root{--gold:#A8701F;--gold-soft:#FBF5EA;--gold-line:#E2C58F;--blue:#2B63A8;--ink:#1C1C1C;--sub:#555;--mute:#8C8C8C;--line:#ECE7DF;--bg:#FBFAF7;--red:#9E3A2E}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:17px}
+a{color:var(--gold)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:10;background:rgba(251,250,247,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:22px;align-items:center;height:54px;overflow-x:auto;white-space:nowrap}
+nav b{font-family:'Source Serif 4',Georgia,serif;font-size:17px;margin-right:auto}
+nav a{color:var(--sub);text-decoration:none;font-size:14px;font-weight:500}
+nav a:hover{color:var(--gold)}
+header{padding:64px 0 30px;text-align:center}
+.venue{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);padding:5px 12px;border-radius:999px}
+h1{font-family:'Source Serif 4',Georgia,serif;font-size:clamp(32px,5vw,52px);line-height:1.12;margin:18px auto 12px;max-width:900px;letter-spacing:-.01em}
+.subtitle{font-size:clamp(17px,2.2vw,21px);color:var(--sub);max-width:760px;margin:0 auto}
+.authors{margin-top:24px;font-size:18px;font-weight:600}
+.authors span{margin:0 12px;white-space:nowrap}
+.affil{color:var(--mute);font-size:15px;margin-top:4px}
+.buttons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:15px;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.gold{background:var(--gold)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.off{background:#fff;color:var(--mute);border:1px dashed #D5D0C8;cursor:default}
+.teaser{margin:40px auto 0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.teaser img{width:100%;display:block;border-radius:10px}
+.cap{font-size:14px;color:var(--sub);margin-top:10px}
+.tldr{margin:28px auto 0;max-width:820px;background:var(--gold-soft);border:1px solid var(--gold-line);border-radius:14px;padding:16px 22px;font-size:18px}
+.tldr b{color:var(--gold)}
+section{padding:56px 0;border-top:1px solid var(--line)}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+h2{font-family:'Source Serif 4',Georgia,serif;font-size:clamp(26px,3.4vw,36px);margin:6px 0 14px;line-height:1.2}
+h3{font-size:19px;margin:26px 0 8px}
+p.lead{font-size:19px;color:var(--sub);max-width:820px}
+.abstract{font-size:17px;max-width:860px;text-align:justify;hyphens:auto}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
+.stat b{display:block;font-size:38px;line-height:1.1;color:var(--gold);font-weight:800}
+.stat span{color:var(--sub);font-size:15px}
+.step .n{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#fff;font-weight:700;align-items:center;justify-content:center;margin-bottom:8px}
+.step b{display:block;margin-bottom:4px}
+.step p{margin:0;color:var(--sub);font-size:15px}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:minmax(150px,240px) 1fr 62px;gap:12px;align-items:center;font-size:15px}
+.bar .t{height:14px;background:#EFEBE4;border-radius:7px;overflow:hidden}
+.bar .f{height:14px;background:#B9B2A7;border-radius:7px}
+.bar.ours .f{background:var(--gold)}
+.bar.ours{font-weight:700}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:15px;background:#fff}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:700}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{background:var(--gold-soft);font-weight:700}
+.pos{color:var(--gold);font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid}
+.tag.yes{color:var(--gold);border-color:var(--gold-line);background:var(--gold-soft)}
+.tag.no{color:var(--red);border-color:#E3A9A0;background:#FBECEA}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.demo{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.demo iframe{width:100%;height:1150px;border:0;display:block}
+.demo .ph{padding:60px 24px;text-align:center;color:var(--sub)}
+.try{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.try span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
+.axiom{background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:14px 16px}
+.axiom b{display:block;margin-bottom:4px}
+.axiom p{margin:6px 0 0;color:var(--sub);font-size:15px}
+svg text{font-family:Inter,sans-serif}
+.figimg{width:100%;border-radius:12px;border:1px solid var(--line);background:#fff}
+pre{background:#1F1D1A;color:#F4EFE6;border-radius:12px;padding:18px;overflow-x:auto;font-size:13.5px;line-height:1.5}
+footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--mute);font-size:14px;text-align:center}
+.split{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:center}
+@media(max-width:820px){.split{grid-template-columns:1fr}.bar{grid-template-columns:120px 1fr 52px}.demo iframe{height:1500px}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <b>Taxonomy as Logic</b>
+  <a href="#demo">Live demo</a><a href="#data">Dataset</a><a href="#method">Method</a>
+  <a href="#results">Results</a><a href="#lessons">Takeaways</a><a href="#cite">Cite</a>
+</div></nav>
+
+<header><div class="wrap">
+  <span class="venue">Oakland University · Fall 2026</span>
+  <h1>Taxonomy as Logic: Ontology-Guided Recognition with a Frozen Perception Encoder</h1>
+  <p class="subtitle">Can knowledge written as logic still help a strong vision-language model? We find where it does, where it does not, and show it live.</p>
+  <div class="authors"><span>Samuel Oyefusi</span><span>Zhengqi Sun</span></div>
+  <div class="affil">Oakland University, Rochester, MI, USA</div>
+  <div class="buttons">
+    <a class="btn" href="static/paper.pdf">📄 Paper (PDF)</a>
+    <a class="btn gold" href="#demo">🐦 Try the live demo</a>
+    <a class="btn ghost" id="code-btn" href="#">💻 Code</a>
+    <a class="btn ghost" href="#cite">❝ BibTeX</a>
+  </div>
+
+  <div class="teaser">
+    <img src="static/teaser.jpg" alt="One cardinal under each test condition: training photos, new iNaturalist and NABirds photos, damaged images, and a drawing">
+    <div class="cap">Trained on CUB-200, tested on photos from elsewhere. Our taxonomy logic helps when the photos change (new photographers, new collections, damage), but not when the drawing style changes.</div>
+  </div>
+
+  <div class="tldr"><b>TL;DR</b> · On a frozen Perception Encoder, attribute rules make the model readable but not more accurate. A bird taxonomy written as <i>grounded</i> logic beats the standard method on new photos and damaged images. When the model is unsure, it steps up to genus, family or order instead of guessing.</div>
+</div></header>
+
+<section id="abstract"><div class="wrap">
+  <div class="kicker">Abstract</div>
+  <h2>What we asked, and what we found</h2>
+  <p class="abstract">Fine-grained visual recognition requires distinguishing categories that differ in small details, and a useful recognizer should also justify its answers in terms a domain expert would accept. Logic Tensor Networks (LTNs) make such domain knowledge trainable by expressing it as differentiable first-order axioms. This work investigates whether knowledge expressed in this way still improves recognition when it is placed on top of a strong, frozen vision-language encoder, the Perception Encoder, and under which conditions it does so. We study two forms of knowledge on birds and flowers: a category–attribute ontology and a biological taxonomy. We find that attribute rules make the model's attribute predictions interpretable as truth values but do not improve recognition, because the encoder already captures what a class-level attribute table encodes. For the taxonomy, we show that the standard implication from class to group is satisfied trivially by suppressing class beliefs, and we propose a grounded taxonomy LTN that initializes group predicates from text, adds a member axiom and a converse rule. With few class labels and abundant coarse labels, this formulation matches the standard marginalization baseline on in-domain test sets and outperforms it on photographs from new sources and under image corruption, as confirmed by pre-registered evaluations; it does not help under a change of visual style. Formulations that learn either the label or the image embedding through a similarity-based LooksLike predicate reproduce, but do not exceed, the frozen encoder. Finally, we present an interactive demonstration that recognizes birds in new photographs, abstains to a coarser taxonomic level when uncertain, and explains each answer with the ontology, and we evaluate it on photographs from a source never used during development. Our results indicate that symbolic knowledge benefits a strong encoder only where it contributes information the encoder does not already hold.</p>
+</div></section>
+
+<section id="demo"><div class="wrap">
+  <div class="kicker">Live demo</div>
+  <h2>Try it on any bird photo</h2>
+  <p class="lead">Upload a photo, use your webcam, paste a link, or click an example. You get the answer, a level-by-level view of how sure the model is, the ontology traits behind the answer, and what other models say. Switch to <b>Every bird</b> for flocks: each bird is boxed and named.</p>
+  <div class="try"><span>🟡 A Cardinal: sure of the species</span><span>🦆 A duck not in the 200: falls back to “Ducks”</span><span>🦉 An owl: no owls in the 200, so it says it is unsure</span><span>🐦🐦 A bird feeder: Every bird mode</span></div>
+  <div class="demo" id="demo-box">
+    <div class="ph" id="demo-ph">Loading the demo… The first visit can take about a minute while the server wakes up.</div>
+  </div>
+  <p class="cap">The demo runs on a free Hugging Face CPU server, so each photo takes a few seconds. <a id="demo-open" href="#" target="_blank" rel="noopener">Open it in a new tab ↗</a></p>
+</div></section>
+
+<section id="data"><div class="wrap">
+  <div class="kicker">The dataset</div>
+  <h2>CUB-200-2011: 200 North American bird species</h2>
+  <p class="lead">The standard fine-grained bird benchmark. Many species differ in one small detail, while one species can look very different across sex, season and pose.</p>
+  <div class="grid g4">
+    <div class="card stat"><b>200</b><span>bird species, many of them look-alikes</span></div>
+    <div class="card stat"><b>11,788</b><span>photos, about 60 per species</span></div>
+    <div class="card stat"><b>312</b><span>yes/no attributes marked on every photo</span></div>
+    <div class="card stat"><b>15</b><span>body parts located on every photo</span></div>
+  </div>
+  <p class="cap" style="margin-top:12px">Our split: 5,394 training · 600 validation (for tuning) · 5,794 test (the official test set, never used for tuning).</p>
+
+  <h3>The 312 attributes, in 28 groups</h3>
+  <div class="split">
+    <div class="card"><div class="bars" id="attr-bars"></div>
+      <p class="cap">Examples: <i>bill shape: cone</i>, <i>head pattern: crested</i>, <i>breast color: red</i>, <i>size: medium (9–16 in)</i>.</p></div>
+    <div class="grid" style="gap:12px">
+      <div class="card step"><span class="n">1</span><b>People label each photo</b><p>Annotators tick every attribute and say how sure they are: definitely, probably, guessing or not visible.</p></div>
+      <div class="card step"><span class="n">2</span><b>We count per species</b><p>On training photos only: how often each species shows each attribute. “Guessing” and “not visible” count as unknown, never as absent.</p></div>
+      <div class="card step"><span class="n">3</span><b>Counts become rules</b><p>Seen in ≥ 50% of a species' photos → “Cardinal → crested head”. Seen in ≤ 5% → “Cardinal → not blue wing”. 4,987 positive and 41,208 negative rules.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="method"><div class="wrap">
+  <div class="kicker">Method</div>
+  <h2>A frozen encoder, with logic on top</h2>
+  <p class="lead">Meta's Perception Encoder (PE-Core-L-14-336) stays frozen. Small predicates on its image vector are trained by making logical axioms true. Truth is grounded in cosine similarity: \( \mathrm{LooksLike}(x,d) = \tfrac12\,(1+\cos(v_x, t_d)) \).</p>
+
+  <div class="card" style="margin-top:18px">
+  <svg viewBox="0 0 1000 300" width="100%" role="img" aria-label="Pipeline: photo to frozen PE image encoder to class and group predicates started from text, then axioms, then the answer">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#555"/></marker></defs>
+    <g font-size="14" text-anchor="middle">
+      <rect x="10" y="40" width="120" height="60" rx="10" fill="#fff" stroke="#BDB7AD"/><text x="70" y="75">photo x</text>
+      <rect x="170" y="40" width="160" height="60" rx="10" fill="#fff" stroke="#BDB7AD"/><text x="250" y="66">PE image encoder</text><text x="250" y="86" fill="#8C8C8C">frozen</text>
+      <rect x="10" y="190" width="120" height="70" rx="10" fill="#fff" stroke="#BDB7AD"/><text x="70" y="218">“a photo of a</text><text x="70" y="238">Northern Cardinal”</text>
+      <rect x="170" y="195" width="160" height="60" rx="10" fill="#fff" stroke="#BDB7AD"/><text x="250" y="221">PE text encoder</text><text x="250" y="241" fill="#8C8C8C">frozen</text>
+      <rect x="380" y="30" width="190" height="80" rx="10" fill="#FBF5EA" stroke="#A8701F" stroke-width="2"/><text x="475" y="60" font-weight="700">Class(x, c)</text><text x="475" y="82" fill="#555">class layer, started</text><text x="475" y="99" fill="#555">from species text</text>
+      <rect x="380" y="180" width="190" height="80" rx="10" fill="#FBF5EA" stroke="#A8701F" stroke-width="2"/><text x="475" y="210" font-weight="700">Group(x, g)</text><text x="475" y="232" fill="#555">started from the mean</text><text x="475" y="249" fill="#555">of its species' text</text>
+      <rect x="620" y="30" width="200" height="230" rx="10" fill="#fff" stroke="#BDB7AD"/><text x="720" y="60" font-weight="700">Axioms</text>
+      <text x="720" y="95" fill="#555">label: species labels</text><text x="720" y="128" fill="#555">member: genus-labelled</text><text x="720" y="146" fill="#555">photo is one of its species</text>
+      <text x="720" y="180" fill="#555">converse: genus → one</text><text x="720" y="198" fill="#555">of its species</text><text x="720" y="232" fill="#555">group: species → genus</text>
+      <rect x="860" y="95" width="130" height="100" rx="10" fill="#1C1C1C"/><text x="925" y="128" fill="#fff" font-weight="700">species,</text><text x="925" y="148" fill="#fff">or genus / family</text><text x="925" y="168" fill="#fff">when unsure</text>
+    </g>
+    <g stroke="#555" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+      <path d="M130 70H166"/><path d="M130 225H166"/><path d="M330 70H376"/><path d="M330 82C355 82 350 200 376 205"/>
+      <path d="M330 225H376"/><path d="M330 215C355 215 352 100 376 95"/><path d="M570 70H616"/><path d="M570 220H616"/><path d="M820 145H856"/>
+    </g>
+  </svg>
+  <p class="cap">Only the gold layers are trained, and both start from PE's own text vectors, so training starts exactly at PE zero-shot. Logic is computed in log space: product <i>and</i>, Reichenbach implication \(a\rightarrow b = 1-a+ab\), and “for all” as the mean of log truths.</p>
+  </div>
+
+  <h3>Why the obvious taxonomy rule fails, and our fix</h3>
+  <p>The plain rule \( \mathrm{Class}(x,c) \rightarrow \mathrm{Group}(x,g) \) can be made true by lowering the belief in every class. With rules alone, species accuracy fell to 0.813 and genus accuracy to 0.213. The <b>grounded taxonomy LTN</b> makes three changes:</p>
+  <div class="grid g3">
+    <div class="axiom"><b>1 · Grounding</b>\( \mathrm{Group}(x,g) \) starts from the mean text vector of its species, not at random.<p>The genus already “knows” what its species look like.</p></div>
+    <div class="axiom"><b>2 · Member axiom</b>\( \bigvee_{c\in g}\mathrm{Class}(x,c) \) for a photo labelled only with genus \(g\).<p>Cheap genus labels now teach the species layer.</p></div>
+    <div class="axiom"><b>3 · Converse rule</b>\( \mathrm{Group}(x,g) \rightarrow \bigvee_{c\in g}\mathrm{Class}(x,c) \)<p>The rules run both ways, so they cannot be satisfied by lowering beliefs.</p></div>
+  </div>
+  <p class="cap" style="margin-top:12px">Baseline (the <b>flat sum</b>): one class layer trained so that a genus's summed class probabilities match the genus label. Both methods see exactly the same labels.</p>
+</div></section>
+
+<section id="results"><div class="wrap">
+  <div class="kicker">Results</div>
+  <h2>What helps, what does not</h2>
+
+  <h3>1 · Attribute rules: readable, but no gain in accuracy</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Method (CUB test)</th><th class="n">Species acc.</th><th class="n">Attribute AUC</th><th class="n">Truth gap</th></tr>
+    <tr><td>PE zero-shot (class name)</td><td class="n">0.861</td><td class="n">0.684</td><td class="n">0.007</td></tr>
+    <tr><td>Classifier, species labels</td><td class="n">0.908</td><td class="n">–</td><td class="n">–</td></tr>
+    <tr><td>+ per-image attribute labels</td><td class="n">0.908</td><td class="n">0.817</td><td class="n">0.42</td></tr>
+    <tr class="hl"><td>+ 46,195 ontology rules</td><td class="n">0.907</td><td class="n">0.688</td><td class="n">0.630</td></tr>
+  </table></div>
+  <p class="cap">Rules give attribute truth a usable scale (gap = mean truth on present minus absent attributes) without attribute labels, but species accuracy does not move. A training-free “name the species, then look up its row” control beats the trained rules on compound queries (0.212 vs 0.181 mean average precision).</p>
+
+  <h3>2 · New photos from outside the benchmark</h3>
+  <div class="split">
+    <div class="card"><div class="bars" id="inat-bars"></div></div>
+    <div><p>On <b>5,134 new iNaturalist photos</b> (2018 or later, none in CUB), our model, a frozen PE with trained class and attribute layers plus ontology rules for reasons, names <b>84.3%</b> of species against <b>80.5%</b> for PE alone. It was right on 404 photos PE missed and wrong on 212 that PE got. On the first 985 photos: 84.7% vs 80.7%.</p>
+    <p>When unsure, it answers at the most specific level it is sure of: those answers are right <b>96.7%</b> of the time on new photos.</p></div>
+  </div>
+
+  <h3>3 · The grounded taxonomy LTN: a tie on the benchmark, ahead on new photos</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Grounded LTN minus flat sum (points)</th><th class="n">Birds 1</th><th class="n">2</th><th class="n">5</th><th class="n">Flowers 1</th><th class="n">2</th><th class="n">5</th></tr>
+    <tr><td>Benchmark test set</td><td class="n">−0.1</td><td class="n">+0.1</td><td class="n">+0.1</td><td class="n">−0.4</td><td class="n">0.0</td><td class="n">0.0</td></tr>
+    <tr><td>New photos, batch 1</td><td class="n pos">+0.2</td><td class="n pos">+0.4</td><td class="n pos">+0.4</td><td class="n pos">+0.4</td><td class="n pos">+0.4</td><td class="n pos">+0.2</td></tr>
+    <tr class="hl"><td>New photos, batch 2 (collected after the method was fixed)</td><td class="n">+0.5</td><td class="n">+0.7</td><td class="n">+0.6</td><td class="n">+0.4</td><td class="n">+0.6</td><td class="n">+0.2</td></tr>
+  </table></div>
+  <p class="cap">Labels per class: 1, 2 or 5; every other training photo has only its genus (birds) or family (flowers). 20 seeds. Ahead on new photos in 12 of 12 settings, 10 with p &lt; 0.05.</p>
+
+  <h3>4 · Pre-registered tests: predictions written first, then run once</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Test</th><th>Prediction</th><th>Result (accuracy points)</th><th>Verdict</th></tr>
+    <tr><td>NABirds, 18,510 photos</td><td>ahead of the flat sum</td><td>+0.28, ahead in 44 of 50 seeds</td><td><span class="tag yes">Holds</span></td></tr>
+    <tr><td>NABirds</td><td>ahead of class labels only</td><td>+0.42, ahead in 37 of 50 seeds</td><td><span class="tag yes">Holds</span></td></tr>
+    <tr><td>CIFAR-100-C, severity 4–5</td><td>ahead of the flat sum</td><td>+0.19 (95% interval +0.16 to +0.23), 80 of 100 seeds</td><td><span class="tag yes">Holds</span></td></tr>
+    <tr><td>CIFAR-100-C</td><td>lead grows with damage</td><td>+0.05 per severity step, 93 of 100 seeds</td><td><span class="tag yes">Holds</span></td></tr>
+    <tr><td>DomainNet, real photos</td><td>tie with the flat sum</td><td>−0.70, −0.50, −0.29</td><td><span class="tag no">Fails</span></td></tr>
+    <tr><td>DomainNet, other styles</td><td>ahead of the flat sum</td><td>+0.06, ahead in 29 of 50 seeds</td><td><span class="tag no">Fails</span></td></tr>
+  </table></div>
+
+  <div class="split" style="margin-top:24px">
+    <div class="card">
+      <svg viewBox="0 0 460 250" width="100%" role="img" aria-label="Lead over the flat sum by damage severity: about -0.08 points when clean, rising to +0.22 at severity 5">
+        <g font-size="12" fill="#8C8C8C">
+          <line x1="50" y1="25.0" x2="440" y2="25.0" stroke="#F3EFE8"/><line x1="50" y1="75.0" x2="440" y2="75.0" stroke="#F3EFE8"/>
+          <line x1="50" y1="150" x2="440" y2="150" stroke="#D5D0C8"/><line x1="50" y1="200.0" x2="440" y2="200.0" stroke="#F3EFE8"/>
+          <text x="44" y="29.0" text-anchor="end">+0.25</text><text x="44" y="79.0" text-anchor="end">+0.15</text>
+          <text x="44" y="154" text-anchor="end">0</text><text x="44" y="204.0" text-anchor="end">−0.10</text>
+          <text x="70" y="232" text-anchor="middle">clean</text><text x="140" y="232" text-anchor="middle">1</text><text x="210" y="232" text-anchor="middle">2</text><text x="280" y="232" text-anchor="middle">3</text><text x="350" y="232" text-anchor="middle">4</text><text x="420" y="232" text-anchor="middle">5</text>
+          <text x="245" y="248" text-anchor="middle">damage severity</text>
+        </g>
+        <polyline fill="none" stroke="#A8701F" stroke-width="2.5" points="70,187.5 140,141.0 210,109.5 280,98.5 350,70.0 420,38.0"/>
+        <g fill="#A8701F" stroke="#fff" stroke-width="2"><circle cx="70" cy="187.5" r="5"/><circle cx="140" cy="141.0" r="5"/><circle cx="210" cy="109.5" r="5"/><circle cx="280" cy="98.5" r="5"/><circle cx="350" cy="70.0" r="5"/><circle cx="420" cy="38.0" r="5"/></g>
+        <text x="420" y="28" text-anchor="middle" font-size="12" fill="#A8701F" font-weight="700">+0.22</text>
+      </svg>
+      <p class="cap">Lead over the flat sum on CIFAR-100-C by damage severity (100 fresh seeds). Largest for glass blur, noise and JPEG; about zero for brightness and contrast.</p>
+    </div>
+    <div><p><b>Image damage:</b> the worse the damage, the bigger the lead. Group knowledge helps most when fine detail is destroyed. The effect is small, about two tenths of a point at the worst damage.</p>
+    <p><b>Style change:</b> on DomainNet, any training on group labels from real photos hurt the other drawing styles by 2 to 4 points, and the logic's edge did not carry over.</p></div>
+  </div>
+
+  <h3>5 · Formulations from the LTN notes: LooksLike reproduces PE, but does not beat it</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Method (birds)</th><th class="n">CUB test</th><th class="n">New, batch 1</th><th class="n">New, batch 2</th></tr>
+    <tr class="hl"><td>PE zero-shot</td><td class="n">0.861</td><td class="n">0.805</td><td class="n">0.781</td></tr>
+    <tr><td>Zero-shot LTN, \(\phi_1\) LooksLike</td><td class="n">0.861</td><td class="n">0.805</td><td class="n">0.781</td></tr>
+    <tr><td>Zero-shot LTN, \(\phi_1+\phi_4\) (close → same label)</td><td class="n">0.843</td><td class="n">0.762</td><td class="n">0.711</td></tr>
+    <tr><td>Learned image side, standard loss</td><td class="n">0.897</td><td class="n">0.819</td><td class="n">0.786</td></tr>
+    <tr><td>Learned image side, LooksLike</td><td class="n">0.838</td><td class="n">0.775</td><td class="n">0.727</td></tr>
+    <tr><td>Learned image side, LooksLike + not others</td><td class="n">0.802</td><td class="n">0.713</td><td class="n">0.671</td></tr>
+  </table></div>
+  <p class="cap">\(\phi_1\) alone provably gives PE's own answer, and the code reproduces this on every photo. The rescaled cosine packs all truths into a narrow band, so the logic cannot separate the right species from a close wrong one.</p>
+
+  <h3>6 · Final test: fresh photos no model could have seen</h3>
+  <div class="split">
+    <div class="card"><div class="bars" id="fresh-bars"></div></div>
+    <div><div class="stat"><b>97.3%</b><span>of safe answers right (species, or genus / family / order when unsure), on 299 Wikimedia Commons photos of 119 species taken and uploaded after June 2025, after PE's release</span></div>
+    <p class="cap" style="margin-top:12px">Ours was ahead of PE alone (+1.3 points: 17 photos fixed, 13 broken; not significant, p = 0.59), and ahead of SigLIP, BioCLIP and CLIP. Four of five pre-registered predictions held. Labels are the uploaders' Commons categories.</p></div>
+  </div>
+
+  <h3>Summary of the numbers</h3>
+  <img class="figimg" src="static/fig2_results.png" alt="(a) Species accuracy on 5,134 new bird photos for five models. (b) Lead of the grounded taxonomy LTN over the flat sum on each test">
+</div></section>
+
+<section id="lessons"><div class="wrap">
+  <div class="kicker">Takeaways</div>
+  <h2>Logic helps a strong encoder only where it adds new information</h2>
+  <div class="grid g3">
+    <div class="card step"><span class="n">1</span><b>Attributes</b><p>A class table of attributes is something PE already knows once it knows the species. Truth values become readable; accuracy does not move.</p></div>
+    <div class="card step"><span class="n">2</span><b>Taxonomy</b><p>Many cheap genus labels, used through grounded two-way axioms, beat the standard sum on new photos, NABirds and damaged images.</p></div>
+    <div class="card step"><span class="n">3</span><b>Limits</b><p>No gain on the benchmark's own test set or under a change of style. The effects are small (0.2 to 0.7 points) and rest on one frozen encoder.</p></div>
+  </div>
+</div></section>
+
+<section id="cite"><div class="wrap">
+  <div class="kicker">Cite</div>
+  <h2>BibTeX</h2>
+<pre>@techreport{oyefusi2026taxonomy,
+  title       = {Taxonomy as Logic: Ontology-Guided Recognition with a Frozen
+                 Perception Encoder and Logic Tensor Networks},
+  author      = {Oyefusi, Samuel and Sun, Zhengqi},
+  institution = {Oakland University},
+  year        = {2026}
+}</pre>
+</div></section>
+
+<footer><div class="wrap">
+  We thank Prof. Jared Strader for the LTN tutorial, notes and guidance.<br>
+  Bird photos in the demo belong to their photographers; credits and licences are listed with each example.
+</div></footer>
+
+<script>
+// ---- set these two lines, then push ----
+const SPACE = "YOUR_HF_USERNAME/taxonomy-as-logic";   // Hugging Face Space that runs the demo
+const CODE_URL = "";                                  // public code link, or "" while the code is private
+// ----------------------------------------
+
+function bars(id, rows, max, fmt) {
+  document.getElementById(id).innerHTML = rows.map(([label, v, ours]) =>
+    `<div class="bar${ours ? " ours" : ""}"><span>${label}</span>` +
+    `<div class="t"><div class="f" style="width:${(100 * v / max).toFixed(1)}%"></div></div>` +
+    `<span class="v">${fmt(v)}</span></div>`).join("");
+}
+const pct = v => (100 * v).toFixed(1) + "%";
+bars("attr-bars", [["Colour of 15 body parts", 239, 1], ["Shape: bill, tail, wings, body", 34], ["Pattern: breast, back, wings…", 31], ["Size and bill length", 8]], 239, v => v);
+bars("inat-bars", [["Ours: PE + ontology", .843, 1], ["PE alone", .805], ["BioCLIP, scientific names", .759], ["SigLIP SO400M", .662], ["CLIP ViT-L/14", .462]], 1, pct);
+bars("fresh-bars", [["Ours: PE + ontology", .866, 1], ["PE alone", .853], ["SigLIP SO400M", .702], ["BioCLIP, common names", .692], ["CLIP ViT-L/14", .548]], 1, pct);
+
+const code = document.getElementById("code-btn");
+if (CODE_URL) { code.href = CODE_URL; } else { code.className = "btn off"; code.textContent = "💻 Code (coming soon)"; code.removeAttribute("href"); }
+
+const box = document.getElementById("demo-box"), open = document.getElementById("demo-open");
+if (SPACE.startsWith("YOUR_")) {
+  document.getElementById("demo-ph").textContent = "The live demo will appear here once its Hugging Face Space is set up.";
+  open.style.display = "none";
+} else {
+  const host = "https://" + SPACE.toLowerCase().replace(/[._]/g, "-").replace("/", "-") + ".hf.space";
+  box.innerHTML = `<iframe src="${host}" title="Live bird demo" allow="camera; clipboard-read; clipboard-write" loading="lazy"></iframe>`;
+  open.href = "https://huggingface.co/spaces/" + SPACE;
+}
+</script>
+</body>
+</html>
